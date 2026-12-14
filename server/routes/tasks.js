@@ -3,6 +3,7 @@ import HttpError from '../middleware/HttpError.js';
 import Course from '../models/Course.js';
 import Task from '../models/Task.js';
 import pickFields from './pickFields.js';
+import readTaskQuery from './taskQuery.js';
 
 // Mounted in app.js under /api/tasks, so the paths here are relative.
 const router = Router();
@@ -14,6 +15,10 @@ const UPDATE_FIELDS = ['title', 'status', 'dueDate'];
 // Replaces the course id of a task with the course object (id, name, code).
 const WITH_COURSE = { path: 'course', select: 'name code' };
 
+// The id decides when two tasks have the same creation time, so a task
+// cannot appear on two pages.
+const NEWEST_FIRST = { createdAt: -1, _id: -1 };
+
 async function findTask(id) {
   const task = await Task.findById(id).populate(WITH_COURSE);
   if (!task) {
@@ -23,8 +28,18 @@ async function findTask(id) {
 }
 
 router.get('/', async (req, res) => {
-  const tasks = await Task.find().sort({ createdAt: -1 }).populate(WITH_COURSE);
-  res.json(tasks);
+  const { filter, page, limit } = readTaskQuery(req.query);
+
+  const [items, total] = await Promise.all([
+    Task.find(filter)
+      .sort(NEWEST_FIRST)
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate(WITH_COURSE),
+    Task.countDocuments(filter),
+  ]);
+
+  res.json({ items, page, limit, total });
 });
 
 router.get('/:id', async (req, res) => {
