@@ -1,0 +1,20 @@
+{
+  "name": "study-tracker-server",
+  "version": "1.0.0",
+  "description": "REST API of the Study Tracker application",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "author": "Salim Seker",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
