@@ -39,5 +39,6 @@ Then start the server:
 cd server
 npm install
 cp .env.example .env    # write the same user and password into MONGODB_URI
+npm run seed            # optional: example data, safe to run again
 npm run dev             # http://localhost:3000
 ```
