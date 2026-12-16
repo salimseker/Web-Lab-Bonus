@@ -1,0 +1,26 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #1f2933;
+  background: #f5f7fa;
+}
+
+.header {
+  padding: 0.75rem 1.5rem;
+  background: #243b53;
+}
+
+.header a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+}
+
+.error {
+  color: #b42318;
+}
