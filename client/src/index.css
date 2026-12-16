@@ -86,3 +86,48 @@ input {
 .status-done {
   background: #c6f7e2;
 }
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 1rem 0;
+  padding: 0.75rem;
+  background: #fff;
+  border: 1px solid #d9e2ec;
+  border-radius: 6px;
+}
+
+.form h3 {
+  width: 100%;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.form .error {
+  width: 100%;
+}
+
+.error p,
+.error ul {
+  margin: 0.25rem 0;
+}
+
+.course-list {
+  padding: 0;
+  list-style: none;
+}
+
+.course-list li {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #d9e2ec;
+}
+
+.status {
+  border: none;
+}
