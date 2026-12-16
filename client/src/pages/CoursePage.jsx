@@ -1,31 +1,71 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
-import { getCourse } from '../api/courses.js';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { deleteCourse, getCourse } from '../api/courses.js';
+import ErrorMessage from '../components/ErrorMessage.jsx';
+import TaskForm from '../components/TaskForm.jsx';
+import TaskResults from '../components/TaskResults.jsx';
+import useTasks from '../hooks/useTasks.js';
 
-// First version: shows the course. Its tasks come in a later step.
+const PAGE_SIZE = 5;
+
+// One course with its tasks: /courses/:id
 export default function CoursePage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const page = Number(searchParams.get('page') ?? 1);
+
   const [course, setCourse] = useState(null);
-  const [error, setError] = useState('');
+  const [courseError, setCourseError] = useState(null);
 
   useEffect(() => {
-    getCourse(id)
-      .then(setCourse)
-      .catch((err) => setError(err.message));
+    setCourse(null);
+    setCourseError(null);
+    getCourse(id).then(setCourse).catch(setCourseError);
   }, [id]);
 
-  if (error) {
-    return <p className="error">{error}</p>;
+  const goToPage = (newPage) => setSearchParams(newPage === 1 ? {} : { page: String(newPage) });
+  const tasks = useTasks({ course: id, page, limit: PAGE_SIZE, goToPage });
+
+  async function handleDeleteCourse() {
+    if (!window.confirm(`Delete the course ${course.code}?`)) {
+      return;
+    }
+    try {
+      await deleteCourse(id);
+      navigate('/');
+    } catch (err) {
+      // For example 409: the course still has tasks.
+      setCourseError(err);
+    }
   }
+
+  // Without the course (unknown or invalid id) there is nothing else to show.
   if (!course) {
-    return <p>Loading course...</p>;
+    return (
+      <section>
+        {courseError ? <ErrorMessage error={courseError} /> : <p className="muted">Loading course...</p>}
+        <Link to="/">Back to all tasks</Link>
+      </section>
+    );
   }
 
   return (
     <section>
-      <h2>
-        {course.code}: {course.name}
-      </h2>
+      <Link to="/">Back to all tasks</Link>
+      <div className="course-header">
+        <h2>
+          {course.code}: {course.name}
+        </h2>
+        <button type="button" onClick={handleDeleteCourse}>
+          Delete course
+        </button>
+      </div>
+      <ErrorMessage error={courseError} />
+
+      {/* key: a new, empty form when another course is opened */}
+      <TaskForm key={id} fixedCourse={id} onCreated={tasks.handleCreated} />
+      <TaskResults tasks={tasks} onPageChange={goToPage} />
     </section>
   );
 }
