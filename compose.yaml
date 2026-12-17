@@ -1,0 +1,53 @@
+# Study Tracker: nginx (React app + reverse proxy), api (Express), mongo.
+# Every setting comes from the .env file next to this file (see .env.example).
+# "${NAME:?...}" stops Compose with that message when NAME is missing.
+name: study-tracker
+
+services:
+  nginx:
+    build: ./client
+    # The only published port. The browser talks to nginx, and nginx
+    # forwards /api/ requests to the api service inside the Compose network.
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  api:
+    build: ./server
+    environment:
+      # "mongo" is the name of the database service in this network.
+      MONGODB_URI: "mongodb://${MONGO_ROOT_USERNAME:?set MONGO_ROOT_USERNAME in .env}:${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}@mongo:27017/${MONGO_DB_NAME:-study_tracker}?authSource=admin"
+      PORT: "3000"
+      NODE_ENV: production
+    # No "ports": the API is reachable only through nginx.
+    depends_on:
+      mongo:
+        # Start the API only after the healthcheck below says Mongo answers.
+        condition: service_healthy
+    # If Mongo is still not ready (or goes away later), server.js exits
+    # with code 1 and Docker starts the API again until it can connect.
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:8.0.40
+    environment:
+      # Creates the root user the first time the volume is empty.
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?set MONGO_ROOT_USERNAME in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
+    volumes:
+      - mongo-data:/data/db
+    # No "ports": only the api service can reach the database.
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  # Named volume: the data stays when the containers are removed
+  # with "docker compose down" (but not with "down -v").
+  mongo-data:
