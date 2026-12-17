@@ -94,7 +94,7 @@ The client always calls relative URLs such as `/api/tasks`, never `http://localh
 
 ### Configuration of the server
 
-`server/config.js` is the only server file that reads `process.env` (apart from `seed.js`, which is a separate script). If a required variable is missing, the server prints its name and exits with code 1.
+`server/config.js` is the only server file that reads `process.env`. `server.js` and `seed.js` both import their settings from it. If a required variable is missing, the server prints its name and exits with code 1.
 
 | Variable | Required | Default |
 | --- | --- | --- |
