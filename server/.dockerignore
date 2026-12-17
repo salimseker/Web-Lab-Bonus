@@ -1,0 +1,13 @@
+# Installed inside the image with npm ci
+node_modules
+
+# Secrets never go into an image (the variables come from Compose)
+.env
+.env.*
+
+# Not needed to run the API
+Dockerfile
+.dockerignore
+dist
+*.log
+.DS_Store
